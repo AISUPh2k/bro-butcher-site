@@ -357,9 +357,12 @@ def hotel_art(sl):
       <ul class="arch-notes">{notes}</ul>
     </div>'''
 
-def slides_html():
+FIRST_SLIDES = [sl for sl in SLIDES if sl.get('first')]  # «показывать первым» — до основного баннера
+REST_SLIDES = [sl for sl in SLIDES if not sl.get('first')]
+
+def slides_html(items, start):
     out = ''
-    for i, sl in enumerate(SLIDES, 2):
+    for i, sl in enumerate(items, start):
         dark = sl.get('theme') in ('olive', 'burgundy')
         if sl['link'] == 'whatsapp':
             href, ext = wa_link(sl.get('wa_text', '')), ' target="_blank" rel="noopener"'
@@ -426,7 +429,7 @@ def build_home():
     first = f'Здравствуйте! Хочу перевести собаку на натуральное питание, нужна консультация.'
     body = f'''<section class="hero-slider" id="heroSlider" aria-roledescription="carousel" aria-label="Главное и объявления">
 <div class="slides" id="heroSlides">
-<div class="slide hero" role="group" aria-roledescription="slide" aria-label="1 из {len(SLIDES) + 1}">
+{slides_html(FIRST_SLIDES, 1)}<div class="slide hero" role="group" aria-roledescription="slide" aria-label="{len(FIRST_SLIDES) + 1} из {len(SLIDES) + 1}">
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="eyebrow">ПП БРО: {e(SITE["tagline"])}</p>
@@ -446,7 +449,7 @@ def build_home():
     </div>
   </div>
 </div>
-{slides_html()}</div>
+{slides_html(REST_SLIDES, len(FIRST_SLIDES) + 2)}</div>
 {slider_controls()}
 </section>
 
@@ -641,6 +644,17 @@ def build_product(p):
     head = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")}</script>\n'
     page(f'p/{p["slug"]}.html', p['name'], desc, body, 'catalog', og, head)
 
+def cart_notices():
+    """Объявления с галочкой «плашка в корзине» — сверху страницы корзины; скрываются после «показывать до»."""
+    out = ''
+    for sl in SLIDES:
+        if not sl.get('cart'): continue
+        until = f' data-until="{e(sl["until"])}"' if sl.get('until') else ''
+        eb = f'<span class="cn-eb">{e(sl["eyebrow"])}</span>' if sl.get('eyebrow') else ''
+        txt = f'<p>{e(sl["text"])}</p>' if sl.get('text') else ''
+        out += f'<div class="cart-notice" role="note"{until}>{icon(sl.get("icon") or "clock")}<div>{eb}<b>{e(sl["title"])}</b>{txt}</div></div>\n'
+    return out
+
 def build_cart():
     body = f'''<section class="page-head">
   <div class="wrap">
@@ -650,7 +664,7 @@ def build_cart():
 </section>
 <section class="cart-section">
   <div class="wrap">
-    <div id="cartEmpty" class="empty" hidden>
+    {cart_notices()}<div id="cartEmpty" class="empty" hidden>
       <div class="repeat" id="repeatBox" hidden></div>
       <p>Корзина пока пуста.</p>
       <a class="btn btn-primary" href="catalog.html">Перейти в каталог {icon("arrow")}</a>

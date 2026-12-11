@@ -308,10 +308,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--burgundy); outline:no
 
     <section id="tab-slides" hidden>
       <div class="slides-intro">
-        <div><h1>Объявления на главной</h1><p>Листаются в шапке главной страницы. Первый слайд — основной баннер магазина, он всегда на месте. Сюда — акции, новости, щенки, гостиница.</p></div>
+        <div><h1>Объявления на главной</h1><p>Листаются в шапке главной страницы. Основной баннер магазина всегда на месте. Сюда — акции, новости, щенки, гостиница, график на праздники. Важное можно поставить <b>первым</b> (до баннера) и продублировать <b>плашкой в корзине</b>.</p></div>
         <button class="btn btn-main" type="button" id="addSlide">+ Новое объявление</button>
       </div>
-      <div class="fixed-note">Слайд 1: «Честное мясо для вашей собаки» — основной баннер, не меняется.</div>
+      <div class="fixed-note">Основной баннер «Правильное мясо для вашего питомца» не меняется. Он идёт первым, если ни у одного объявления не стоит «Показывать первым».</div>
       <div id="slideList"></div>
     </section>
   </main>
@@ -686,7 +686,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--burgundy); outline:no
         '<div><div class="mini t-' + s.theme + (s.img ? ' has-img' : '') + (s.off ? ' off' : '') + '">' +
           (s.img ? '<img src="' + imgUrl(s.img) + '" alt="">' : '') +
           '<span class="eb">' + esc(s.eyebrow) + '</span><span class="tt">' + esc(s.title || 'Заголовок') + '</span><span class="bt">' + esc(s.button || 'Кнопка') + ' →</span></div>' +
-          '<p class="mini-note">Слайд ' + (i + 2) + (s.off ? ' · выключен' : '') + (s.until ? ' · до ' + s.until.split('-').reverse().join('.') : '') + '</p></div>' +
+          '<p class="mini-note">' + (s.first ? 'Первым, до баннера' : 'После баннера') + (s.cart ? ' · плашка в корзине' : '') + (s.off ? ' · выключен' : '') + (s.until ? ' · до ' + s.until.split('-').reverse().join('.') : '') + '</p></div>' +
         '<div class="stack">' +
           '<div class="slide-actions"><span class="slide-num" style="margin-right:auto">Объявление ' + (i + 1) + '</span>' +
             '<label class="check"><input type="checkbox" data-k="on"' + (s.off ? '' : ' checked') + '> Показывать</label>' +
@@ -696,6 +696,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--burgundy); outline:no
           '<div class="f"><span>Цвет</span><div class="themes">' + [['olive', 'Оливковый', '#5f5e38'], ['burgundy', 'Бордовый', '#6e2430'], ['light', 'Светлый', '#f3ede0'], ['warm', 'Тёплый', 'linear-gradient(135deg,#f6f0e4,#e6d3ae)']].map(function (t) {
             return '<button type="button" class="theme" data-theme="' + t[0] + '" aria-label="' + t[1] + '" title="' + t[1] + '" aria-pressed="' + (s.theme === t[0]) + '" style="background:' + t[2] + '"></button>';
           }).join('') + '</div></div>' +
+          '<div class="slide-actions"><label class="check"><input type="checkbox" data-k="first"' + (s.first ? ' checked' : '') + '> Показывать первым — до основного баннера</label>' +
+            '<label class="check"><input type="checkbox" data-k="cart"' + (s.cart ? ' checked' : '') + '> Плашка в корзине</label></div>' +
           '<div class="grid2"><label class="f">Надпись сверху <span class="hint">маленькая, например «Новинка»</span><input type="text" data-k="eyebrow" maxlength="40" value="' + esc(s.eyebrow) + '"></label>' +
           '<label class="f">Показывать до <span class="hint">необязательно — потом скроется само</span><input type="date" data-k="until" value="' + esc(s.until || '') + '"></label></div>' +
           '<label class="f">Заголовок<input type="text" data-k="title" maxlength="90" value="' + esc(s.title) + '"></label>' +
@@ -717,13 +719,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--burgundy); outline:no
     var i = slideAt(e.target), k = e.target.dataset.k; if (i < 0 || !k || e.target.type === 'file') return;
     var s = S.slides[i];
     if (k === 'on') s.off = !e.target.checked;
+    else if (k === 'first' || k === 'cart') { if (e.target.checked) s[k] = true; else delete s[k]; }
     else if (k === 'linkKind') {
       var v = e.target.value, first = S.products.filter(function (p) { return !p.hidden; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ru'); })[0];
       s.link = v === 'product' ? 'p/' + first.slug + '.html' : v;
     }
     else if (k === 'product') s.link = e.target.value;
     else s[k] = e.target.value;
-    if (k === 'on' || k === 'linkKind' || k === 'until' || k === 'icon') renderSlides(); else refreshMini(i);
+    if (k === 'on' || k === 'first' || k === 'cart' || k === 'linkKind' || k === 'until' || k === 'icon') renderSlides(); else refreshMini(i);
   });
   function refreshMini(i) {
     var s = S.slides[i], c = $('[data-i="' + i + '"] .mini');

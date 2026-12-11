@@ -16,7 +16,9 @@ RENAMES = {  # поле: (старое значение, которое заме
 }
 # Разовые добавления слайдов: (метка, art слайда). Выполняется один раз (метка пишется в _migrations) —
 # если Наталья потом удалит слайд в админке, при следующих обновлениях он не вернётся.
-ONCE_SLIDES = [('slide-kennel-2026-11', 'kennel')]
+# (метка, как узнать слайд, куда вставить: 'start' | 'end')
+ONCE_SLIDES = [('slide-kennel-2026-11', lambda x: x.get('art') == 'kennel', 'start'),
+               ('slide-holidays-2026-12', lambda x: 'Последняя доставка — 27 декабря' in x.get('title', ''), 'start')]
 
 new = json.load(open(sys.argv[1], encoding='utf-8'))
 cur = json.load(open(SITE, encoding='utf-8'))
@@ -28,11 +30,13 @@ for k, olds in RENAMES.items():
     if cur.get(k) in olds and new.get(k) not in (None, cur.get(k)):
         cur[k] = new[k]; changed.append(f'~ {k}')
 done = cur.setdefault('_migrations', [])
-for mark, art in ONCE_SLIDES:
+for mark, match, where in ONCE_SLIDES:
     if mark in done: continue
-    slide = next((x for x in new.get('slides', []) if x.get('art') == art), None)
-    if slide and not any(x.get('art') == art for x in cur.get('slides', [])):
-        cur.setdefault('slides', []).insert(0, slide); changed.append(f'+ слайд {art}')
+    slide = next((x for x in new.get('slides', []) if match(x)), None)
+    if slide and not any(match(x) for x in cur.get('slides', [])):
+        lst = cur.setdefault('slides', [])
+        lst.insert(0, slide) if where == 'start' else lst.append(slide)
+        changed.append(f'+ слайд «{slide["title"]}»')
     done.append(mark)
     changed.append(f'✓ {mark}')
 if changed:

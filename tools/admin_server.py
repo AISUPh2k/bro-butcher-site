@@ -167,6 +167,8 @@ def clean_slides(items):
              'link': f('link', 'Куда ведёт кнопка', 300, True)}
         if not LINK_RE.fullmatch(s['link']): raise Bad(f'Объявление {n}: неверная ссылка кнопки')
         if s['link'] == 'whatsapp': s['wa_text'] = f('wa_text', 'Текст для WhatsApp', 300)
+        if d.get('first'): s['first'] = True  # показывать первым, до основного баннера
+        if d.get('cart'): s['cart'] = True  # дублировать плашкой в корзине
         if d.get('art') in ('hotel', 'kennel'): s['art'] = d['art']  # hotel — арка+печать+карточки; kennel — фото щенков питомника
         img = d.get('img') or ''
         if img:

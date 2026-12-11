@@ -126,11 +126,14 @@
   /* ---------- слайдер на главной ---------- */
   /* Листается нативной прокруткой со scroll-snap (свайп работает и без JS); JS добавляет точки, стрелки,
      автопрокрутку. Автопрокрутка стоит на паузе под курсором, при фокусе, в скрытой вкладке и при «меньше движения». */
+  (function () {  // объявления и плашки с датой «показывать до»: страница может быть собрана раньше, чем дата прошла
+    var today = new Date().toISOString().slice(0, 10);
+    $$('[data-until]').forEach(function (s) { if (s.getAttribute('data-until') < today) s.remove(); });
+  })();
   var slider = $('#heroSlider');
   if (slider) (function () {
     var track = $('#heroSlides', slider), ui = $('.slider-ui', slider);
     var today = new Date().toISOString().slice(0, 10);
-    $$('.slide[data-until]', track).forEach(function (s) { if (s.getAttribute('data-until') < today) s.remove(); });
     var slides = $$('.slide', track), dots = $$('.dot', slider), DELAY = 5000;
     $$('.dot', slider).forEach(function (d, i) { if (i >= slides.length) d.remove(); });
     dots = $$('.dot', slider);
