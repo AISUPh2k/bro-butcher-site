@@ -26,7 +26,7 @@ import orders  # noqa: E402  (tools/ уже в sys.path как каталог с
 
 CATS = [[k, n] for k, n, _ in build.CATS]
 CAT_KEYS = {k for k, _ in CATS}
-ICON_CHOICES = ['home', 'gift', 'truck', 'leaf', 'snow', 'wallet', 'chat', 'clock', 'pin']
+ICON_CHOICES = ['home', 'gift', 'truck', 'leaf', 'snow', 'tree', 'wallet', 'chat', 'clock', 'pin']
 LOCK = threading.Lock()
 SESSIONS = {}  # token -> срок
 FAILS = {'n': 0, 'until': 0.0}
@@ -169,7 +169,7 @@ def clean_slides(items):
         if s['link'] == 'whatsapp': s['wa_text'] = f('wa_text', 'Текст для WhatsApp', 300)
         if d.get('first'): s['first'] = True  # показывать первым, до основного баннера
         if d.get('cart'): s['cart'] = True  # дублировать плашкой в корзине
-        if d.get('art') in ('hotel', 'kennel'): s['art'] = d['art']  # hotel — арка+печать+карточки; kennel — фото щенков питомника
+        if d.get('art') in ('hotel', 'kennel', 'newyear'): s['art'] = d['art']  # hotel — арка+печать+карточки; kennel — фото щенков питомника
         img = d.get('img') or ''
         if img:
             if not re.fullmatch(r'[a-z0-9-]+\.jpg', img) or not os.path.exists(os.path.join(PROD_IMG, img)):

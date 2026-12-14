@@ -39,6 +39,13 @@ for mark, match, where in ONCE_SLIDES:
         changed.append(f'+ слайд «{slide["title"]}»')
     done.append(mark)
     changed.append(f'✓ {mark}')
+# Разовые правки уже существующих слайдов: (метка, признак, какие поля поставить)
+ONCE_PATCH = [('slide-holidays-tree-2026-12', lambda x: 'Последняя доставка — 27 декабря' in x.get('title', ''), {'art': 'newyear', 'icon': 'tree', 'theme': 'olive'})]
+for mark, match, fields in ONCE_PATCH:
+    if mark in done: continue
+    for x in cur.get('slides', []):
+        if match(x): x.update(fields); changed.append(f'~ слайд «{x["title"]}»: ' + ', '.join(fields))
+    done.append(mark); changed.append(f'✓ {mark}')
 if changed:
     bak = os.path.join(ROOT, 'data', 'backups'); os.makedirs(bak, exist_ok=True)
     shutil.copy2(SITE, os.path.join(bak, f'site-{datetime.datetime.now():%Y%m%d-%H%M%S}-before-update.json'))

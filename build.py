@@ -69,6 +69,7 @@ def has_addons(p):
 ICONS = {
     'cart': '<path d="M3 4h2.2l2.3 11.2h10.8l2-8H6.8"/><circle cx="9.4" cy="19.2" r="1.3"/><circle cx="16.4" cy="19.2" r="1.3"/>',
     'search': '<circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="20.5" y2="20.5"/>',
+    'tree': '<path d="M12 2.5L7.5 8.5h2.6L6 14h3L5 19.5h14L15 14h3l-4.1-5.5h2.6z"/><line x1="12" y1="19.5" x2="12" y2="22"/>',
     'snow': '<line x1="12" y1="3" x2="12" y2="21"/><line x1="5" y1="7" x2="19" y2="17"/><line x1="19" y1="7" x2="5" y2="17"/>',
     'leaf': '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l8-8"/>',
     'truck': '<rect x="2" y="9" width="11" height="7.5"/><path d="M13 11.5h4l3.2 3v2h-7.2z"/><circle cx="7" cy="18.3" r="1.6"/><circle cx="16.8" cy="18.3" r="1.6"/>',
@@ -360,6 +361,36 @@ def hotel_art(sl):
 FIRST_SLIDES = [sl for sl in SLIDES if sl.get('first')]  # «показывать первым» — до основного баннера
 REST_SLIDES = [sl for sl in SLIDES if not sl.get('first')]
 
+# Новогодняя ёлка для праздничного слайда (art: "newyear"). Цвета — из палитры сайта, огоньки мерцают (кроме «меньше движения»).
+NY_TREE = ('<svg class="ny-tree" viewBox="0 0 220 260" role="img" aria-label="Новогодняя ёлка">'
+  '<ellipse cx="110" cy="246" rx="86" ry="9" fill="#000" opacity=".18"/>'
+  '<rect x="99" y="214" width="22" height="30" rx="3" fill="#3b2a1e"/>'
+  # ярусы: снизу вверх, у каждого «зубчатый» нижний край
+  '<path fill="#4c5826" d="M110 112L196 218Q182 224 168 216Q154 226 139 217Q124 227 110 218Q96 227 81 217Q66 226 52 216Q38 224 24 218Z"/>'
+  '<path fill="#5d6a30" d="M110 72L176 160Q164 166 152 158Q140 167 127 159Q118 167 110 160Q102 167 93 159Q80 167 68 158Q56 166 44 160Z"/>'
+  '<path fill="#6f7a3c" d="M110 34L156 108Q146 113 136 107Q124 114 110 108Q96 114 84 107Q74 113 64 108Z"/>'
+  # гирлянда
+  '<path d="M74 100Q110 120 146 98M56 150Q110 178 164 148M40 206Q110 240 180 204" stroke="#d8b878" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+  # шары
+  '<g class="ny-balls">'
+  '<circle cx="92" cy="128" r="8" fill="#c94b57"/><circle cx="140" cy="182" r="9" fill="#c94b57"/><circle cx="66" cy="192" r="8" fill="#f3ede0"/>'
+  '<circle cx="128" cy="86" r="6.5" fill="#f3ede0"/><circle cx="150" cy="138" r="7" fill="#d8b878"/><circle cx="96" cy="196" r="7" fill="#d8b878"/>'
+  '<circle cx="170" cy="210" r="6" fill="#f3ede0"/><circle cx="118" cy="144" r="6" fill="#f3ede0"/>'
+  '<g fill="#fff" opacity=".55"><circle cx="89" cy="125" r="2.2"/><circle cx="137" cy="178" r="2.4"/><circle cx="63" cy="189" r="2.2"/>'
+  '<circle cx="126" cy="84" r="1.8"/><circle cx="148" cy="135" r="2"/><circle cx="94" cy="193" r="2"/></g></g>'
+  # огоньки на гирлянде
+  '<g class="ny-lights" fill="#ffe6a6">'
+  '<circle cx="84" cy="106" r="3"/><circle cx="110" cy="111" r="3"/><circle cx="136" cy="104" r="3"/>'
+  '<circle cx="74" cy="160" r="3"/><circle cx="110" cy="166" r="3"/><circle cx="146" cy="158" r="3"/>'
+  '<circle cx="58" cy="214" r="3"/><circle cx="110" cy="222" r="3"/><circle cx="160" cy="214" r="3"/></g>'
+  # звезда
+  '<path class="ny-star" d="M110 8l6.5 13.4 14.7 2.1-10.6 10.3 2.5 14.6L110 41.5l-13.1 6.9 2.5-14.6-10.6-10.3 14.7-2.1z" fill="#e6c27a" stroke="#f6e3b0" stroke-width="1.2" stroke-linejoin="round"/>'
+  # подарки у ствола
+  '<rect x="44" y="226" width="34" height="24" rx="2" fill="#f3ede0"/><rect x="58" y="226" width="6" height="24" fill="#c94b57"/>'
+  '<rect x="140" y="222" width="38" height="28" rx="2" fill="#d8b878"/><rect x="156" y="222" width="6" height="28" fill="#6e2430"/>'
+  '<path d="M61 226q-9-9-12-2t12 2q9-9 12-2t-12 2M159 222q-9-9-12-2t12 2q9-9 12-2t-12 2" stroke="#6e2430" stroke-width="2" fill="none"/>'
+  '</svg>')
+
 def slides_html(items, start):
     out = ''
     for i, sl in enumerate(items, start):
@@ -371,6 +402,8 @@ def slides_html(items, start):
             ext = ' target="_blank" rel="noopener"' if href.startswith('http') else ''
         if sl.get('art') == 'hotel':
             art = hotel_art(sl)
+        elif sl.get('art') == 'newyear':  # нарисованная ёлка
+            art = f'<div class="slide-art ny-art" aria-hidden="true">{NY_TREE}</div>'
         elif sl.get('art') == 'kennel':  # питомник: фото щенков из static/img/kennel
             art = f'<div class="slide-art has-img kennel-art">{kennel_pic("scottie-puppies", "Щенки шотландского терьера", "(max-width:860px) 92vw, 560px")}</div>'
         elif sl.get('img'):
@@ -938,7 +971,7 @@ def write_admin_demo():
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(
         src.replace('<!--BRO_DEMO-->', '<script>window.BRO_DEMO = true;</script>', 1))
     state = {'products': ALL_PRODUCTS, 'cats': [[k, n] for k, n, _ in CATS], 'slides': SITE.get('slides', []),
-             'icons': ['home', 'gift', 'truck', 'leaf', 'snow', 'wallet', 'chat', 'clock', 'pin'], 'hit_max': HIT_MAX}
+             'icons': ['home', 'gift', 'truck', 'leaf', 'snow', 'tree', 'wallet', 'chat', 'clock', 'pin'], 'hit_max': HIT_MAX}
     open(os.path.join(out, 'state.json'), 'w', encoding='utf-8').write(json.dumps(state, ensure_ascii=False))
 
 def main():

@@ -19,6 +19,8 @@ d.get = get_and_answer_cookie
 _click = webdriver.remote.webelement.WebElement.click
 def click_after_cookie(el):
     el.parent.execute_script("var b=document.querySelector('#cookieBar .cookie-no'); if (b) b.click();")
+    if el.parent.execute_script("return !!arguments[0].closest('.site-header.is-hidden')", el):
+        el.parent.execute_script("window.scrollBy(0, -150)"); time.sleep(.5)  # шапка спрятана — человек листает чуть вверх
     _click(el)
 webdriver.remote.webelement.WebElement.click = click_after_cookie
 try:

@@ -110,6 +110,8 @@
   function toast(html) {
     var t = $('#toast'); if (!t) return;
     t.innerHTML = html; t.hidden = false;
+    var h = $('.site-header');  // показать шапку: видно, что счётчик корзины изменился
+    if (h) { h.classList.toggle('is-hidden', false); document.documentElement.classList.toggle('header-hidden', false); }
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.hidden = true; }, 3200);
   }
@@ -122,6 +124,23 @@
       navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
   }
+
+  /* ---------- шапка: вниз — прячется, вверх — возвращается ---------- */
+  var header = $('.site-header');
+  if (header) (function () {
+    var lastY = window.scrollY, ticking = false;
+    function update() {
+      ticking = false;
+      var y = window.scrollY, dy = y - lastY;
+      if (Math.abs(dy) < 6) return;  // мелкое дрожание пальца не считаем
+      var keep = y < header.offsetHeight || (mainNav && mainNav.classList.contains('is-open')) || header.contains(document.activeElement);
+      header.classList.toggle('is-hidden', dy > 0 && !keep);
+      document.documentElement.classList.toggle('header-hidden', dy > 0 && !keep);
+      lastY = y;
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    header.addEventListener('focusin', function () { header.classList.remove('is-hidden'); document.documentElement.classList.remove('header-hidden'); });
+  })();
 
   /* ---------- слайдер на главной ---------- */
   /* Листается нативной прокруткой со scroll-snap (свайп работает и без JS); JS добавляет точки, стрелки,
