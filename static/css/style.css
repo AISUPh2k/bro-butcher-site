@@ -698,15 +698,16 @@ body.has-cartbar .cookie-bar{bottom:calc(94px + env(safe-area-inset-bottom,0px))
 @media (max-width:600px){.cart-notice{padding:12px 14px; gap:10px;} .cart-notice b{font-size:1rem;}}
 
 /* новогодняя ёлка на праздничном слайде (art: "newyear") */
-.slide-art.ny-art{background:radial-gradient(circle at 50% 38%, rgba(255,230,166,.16), transparent 62%), rgba(255,255,255,.05);}
-.ny-tree{width:72%; height:auto; overflow:visible;}
-.ny-lights circle{animation:ny-twinkle 1.6s ease-in-out infinite alternate;}
-.ny-lights circle:nth-child(3n+2){animation-delay:.55s;} .ny-lights circle:nth-child(3n){animation-delay:1.1s;}
+.slide-art.ny-art{border:0; background:none; border-radius:0; overflow:visible;}  /* без рамки — ёлка прямо на фоне слайда */
+.ny-tree{width:86%; height:auto; overflow:visible;}
+/* гирлянда: три цвета мигают по очереди — «бегущий огонь» */
+.ny-lights g{animation:ny-blink 1.5s steps(1, end) infinite;}
+.ny-lights .b1{animation-delay:-.5s;} .ny-lights .b2{animation-delay:-1s;}
+@keyframes ny-blink{0%{opacity:1;} 33%{opacity:.18;} 66%{opacity:.45;}}
 .ny-star{transform-origin:110px 28px; animation:ny-glow 2.4s ease-in-out infinite alternate;}
-@keyframes ny-twinkle{from{opacity:.35;} to{opacity:1;}}
 @keyframes ny-glow{from{filter:drop-shadow(0 0 2px rgba(255,220,140,.4));} to{filter:drop-shadow(0 0 9px rgba(255,220,140,.95));}}
-@media (prefers-reduced-motion:reduce){.ny-lights circle,.ny-star{animation:none;}}
-@media (max-width:860px){.ny-tree{width:46%;}}
+@media (prefers-reduced-motion:reduce){.ny-lights g,.ny-star{animation:none;}}
+@media (max-width:860px){.ny-tree{width:58%;}}
 
 /* шапка прячется при прокрутке вниз (app.js ставит .is-hidden) */
 .site-header{transition:transform .28s ease;}
