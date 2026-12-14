@@ -726,7 +726,7 @@ def build_cart():
           <label class="radio"><input type="radio" name="zone" value="out"> За МКАД <small>+{D["outside_per_km"]}&nbsp;₽/км, точную сумму сообщим</small></label>
         </fieldset>
         <p class="pay-note">{icon("wallet")}Оплата наличными курьеру после получения заказа</p>
-        <div class="field"><label for="f-comment">Комментарий <small>(необязательно)</small></label><textarea id="f-comment" name="comment" rows="3" placeholder="Подъезд, этаж, удобное время, вопросы зоодиетологу"></textarea></div>
+        <div class="field"><label for="f-comment">Комментарий <small>(необязательно)</small></label><textarea id="f-comment" name="comment" rows="3" placeholder="Желаемая дата доставки, подъезд, этаж, вопросы зоодиетологу"></textarea></div>
         <dl class="totals">
           <div><dt>Товары</dt><dd id="tItems">—</dd></div>
           <div><dt>Доставка</dt><dd id="tDelivery">—</dd></div>

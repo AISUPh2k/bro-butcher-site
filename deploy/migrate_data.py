@@ -40,7 +40,8 @@ for mark, match, where in ONCE_SLIDES:
     done.append(mark)
     changed.append(f'✓ {mark}')
 # Разовые правки уже существующих слайдов: (метка, признак, какие поля поставить)
-ONCE_PATCH = [('slide-holidays-tree-2026-12', lambda x: 'Последняя доставка — 27 декабря' in x.get('title', ''), {'art': 'newyear', 'icon': 'tree', 'theme': 'olive'})]
+ONCE_PATCH = [('slide-holidays-tree-2026-12', lambda x: 'Последняя доставка — 27 декабря' in x.get('title', ''), {'art': 'newyear', 'icon': 'tree', 'theme': 'olive'}),
+              ('slide-holidays-text-2026-12-14', lambda x: 'Последняя доставка — 27 декабря' in x.get('title', ''), {'text': 'Друзья! Просим оформлять заказы заранее и указывать в комментарии к заказу желаемую дату доставки. С уважением, ПП БРО'})]
 for mark, match, fields in ONCE_PATCH:
     if mark in done: continue
     for x in cur.get('slides', []):
