@@ -633,6 +633,26 @@
       if (!w) location.href = url;
       toast('<span>Открываем WhatsApp — нажмите «Отправить» в чате</span>');
     }
+    /* Окно «Заказ принят в обработку» по центру (выбрала Наталья 18.12). Закрывается кнопкой, кликом по фону, Esc. */
+    function orderAccepted(num, msg, back, facts) {
+      var veil = document.createElement('div');
+      veil.className = 'ok-veil';
+      veil.innerHTML = '<div class="ok-modal" role="dialog" aria-modal="true" aria-labelledby="okTitle" aria-describedby="okText" tabindex="-1">' +
+        '<span class="ok-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
+        '<h2 class="ok-title" id="okTitle">Заказ принят в&nbsp;обработку!</h2>' +
+        (num ? '<p class="ok-num">Заказ № ' + esc(num) + '</p>' : '') +
+        '<p class="ok-text" id="okText">' + esc(msg) + '</p>' +
+        (facts ? '<div class="ok-facts">' + facts + '</div>' : '') +
+        '<button class="btn btn-primary" type="button">Понятно</button></div>';
+      document.body.appendChild(veil);
+      var btn = veil.querySelector('.btn');
+      function close() { veil.remove(); document.removeEventListener('keydown', key); if (back) back.focus(); }
+      function key(e) { if (e.key === 'Escape') close(); else if (e.key === 'Tab') { e.preventDefault(); btn.focus(); } }
+      btn.addEventListener('click', close);
+      veil.addEventListener('click', function (e) { if (e.target === veil) close(); });
+      document.addEventListener('keydown', key);
+      btn.focus();
+    }
     /* Заказ на сервер (цены он пересчитает сам). Не вышло — показываем ошибку и запасную кнопку WhatsApp. */
     function sendToServer() {
       var c = calc(), f = form.elements, send = $('#sendOrder'), err = $('#formError');
@@ -653,11 +673,15 @@
         rememberMe(); save([]);  // сначала запомнить состав для «Повторить заказ», потом очистить корзину
         app.hidden = true; $('#cartEmpty').hidden = true;
         var done = $('#orderDone');
-        done.innerHTML = '<p class="eyebrow">Заказ принят</p><h2>Спасибо за заказ!</h2>' +
-          '<p>Сумма: <b>' + (d.out ? 'от ' : '') + rub(d.total) + '</b>, оплата наличными после получения. ' +
-          'Мы перезвоним по номеру <b>' + esc(f.phone.value.trim()) + '</b>, чтобы подтвердить заказ и время доставки.</p>' +
+        var MSG = 'Мы уже начали собирать ваш заказ. Мы вам перезвоним для уточнения даты доставки.';
+        done.innerHTML = '<p class="eyebrow">Заказ № ' + esc(d.number) + '</p><h2>Спасибо за заказ!</h2>' +
+          '<p>Сумма: <b>' + (d.out ? 'от ' : '') + rub(d.total) + '</b>, оплата наличными после получения. ' + MSG + '</p>' +
           '<a class="btn btn-primary" href="' + ROOT + 'catalog.html">Вернуться в каталог</a>';
-        done.hidden = false; done.focus(); window.scrollTo(0, 0);
+        done.hidden = false; window.scrollTo(0, 0);
+        var facts = '<span>Сумма: <b>' + (d.out ? 'от ' : '') + rub(d.total) + '</b>, наличными при получении</span>' +
+          '<span>Доставка: <b>' + esc(D.window) + '</b>, до подъезда</span>' +
+          '<span>Уточнить что-то — позвоним на <b class="nowrap">' + esc(f.phone.value.trim()) + '</b></span>';
+        orderAccepted(d.number, MSG, done, facts);
       }).catch(function (d) {
         d = d || {};
         send.disabled = false; send.innerHTML = label;

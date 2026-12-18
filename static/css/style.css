@@ -584,6 +584,30 @@ button{font:inherit; color:inherit;}
 .order-done h2{font-size:clamp(1.6rem,3vw,2.2rem);}
 .order-done p:not(.eyebrow){margin:14px auto 24px; color:var(--ink-soft); max-width:46ch;}
 .order-done:focus{outline:none;}
+/* окно «Заказ принят в обработку» (вариант B, 18.12) */
+.ok-veil{position:fixed; inset:0; z-index:80; display:grid; place-items:center; padding:16px; background:rgba(59,42,32,.45); backdrop-filter:blur(3px);}
+.ok-modal{position:relative; width:min(440px,100%); text-align:center; background:var(--surface); border:3px solid #3f7a3c; border-radius:22px;
+  padding:34px clamp(20px,5vw,36px) 28px; box-shadow:0 30px 60px -20px rgba(0,0,0,.45);}
+.ok-modal:focus{outline:none;}
+.ok-check{display:grid; place-items:center; width:72px; height:72px; margin:0 auto 14px; border-radius:50%; background:#3f7a3c; color:#fff; box-shadow:0 0 0 8px #e7efdc;}
+.ok-check svg{width:60%; height:60%;}
+.ok-title{font:italic 700 1.65rem/1.2 'Golos Text',sans-serif; color:#2f5e2d; text-transform:none; letter-spacing:0;}
+.ok-num{margin-top:6px; font:600 .85rem/1 'Oswald',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint);}
+.ok-text{margin:14px 0 0; color:var(--ink-soft); line-height:1.5;}
+.ok-facts{margin:18px 0 0; padding:12px 14px; border-radius:12px; background:#e7efdc; text-align:left; font-size:.93rem; display:grid; gap:6px; color:var(--ink-soft);}
+.ok-facts b{color:var(--ink);}
+.ok-facts .nowrap{white-space:nowrap;}
+.ok-modal .btn{margin-top:22px; width:100%; background:#3f7a3c; border-color:#3f7a3c; color:#fff;}
+.ok-modal .btn:focus-visible{border-radius:999px; outline-color:#2f5e2d;}
+.ok-modal .btn:hover{background:#2f5e2d; border-color:#2f5e2d;}
+@media (prefers-reduced-motion:no-preference){
+  .ok-veil{animation:okfade .2s ease-out;}
+  .ok-modal{animation:okpop .3s cubic-bezier(.2,1.4,.4,1);}
+  .ok-check path{stroke-dasharray:30; stroke-dashoffset:30; animation:okdraw .45s .25s ease-out forwards;}
+}
+@keyframes okfade{from{opacity:0;}}
+@keyframes okpop{from{opacity:0; transform:scale(.9);}}
+@keyframes okdraw{to{stroke-dashoffset:0;}}
 
 /* ---------- зоогостиница ---------- */
 .section.hotel{padding-top:clamp(8px,2vw,24px);}

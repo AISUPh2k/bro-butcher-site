@@ -738,7 +738,7 @@ def build_cart():
         <p class="hint error" id="formError" hidden></p>
         <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
         <button class="btn btn-primary btn-block" type="submit" id="sendOrder">{icon("cart" if ORDER_API else "chat")}{"Оформить заказ" if ORDER_API else "Отправить заказ в WhatsApp"}</button>
-        <p class="hint">Доставляем {D["window"]} до подъезда. Доставка к определённому времени — от {rub(D["timed_fee_from"])}. {"Мы перезвоним, чтобы подтвердить заказ и итоговую сумму." if ORDER_API else "Менеджер подтвердит заказ и итоговую сумму в WhatsApp."}</p>
+        <p class="hint">Доставляем {D["window"]} до подъезда. Доставка к определённому времени — от {rub(D["timed_fee_from"])}. {"Мы перезвоним для уточнения даты доставки." if ORDER_API else "Менеджер подтвердит заказ и итоговую сумму в WhatsApp."}</p>
       </form>
     </div>
     <div class="order-done" id="orderDone" hidden tabindex="-1"></div>
